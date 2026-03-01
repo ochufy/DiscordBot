@@ -24,7 +24,9 @@ client.on("messageCreate", (message) => {
   // Ignore messages from the bot itself
   if (message.author.bot) return;
 
-  if (message.content.includes(process.env.MESSAGE_SUBSTRING)) {
+  const substrings = process.env.MESSAGE_SUBSTRINGS.split(',');
+
+  if (substrings.some(sub => message.content.includes(sub))) {
     const targetDm = client.users.cache.get(
       process.env.TARGET_USER_ID
     );
