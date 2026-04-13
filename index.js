@@ -1,6 +1,7 @@
 require("dotenv/config");
 const express = require("express");
 const { Client, IntentsBitField } = require("discord.js");
+const { encode, decode } = require("morsee");
 // Create an Express app
 const app = express();
 const port = process.env.PORT || 4000;
@@ -16,20 +17,55 @@ const client = new Client({
 
 const token = process.env.DISCORD_BOT_TOKEN;
 
+const PREFIX = "p.";
+
 client.once("clientReady", () => {
   console.log("Bot is online!");
 });
 
-client.on("messageCreate", (message) => {
+client.on("messageCreate", async (message) => {
   // Ignore messages from the bot itself
   if (message.author.bot) return;
 
-  const substrings = [process.env.MESSAGE_SUBSTRING, process.env.MESSAGE_SUBSTRING_2];
+  const substrings = [
+    process.env.MESSAGE_SUBSTRING,
+    process.env.MESSAGE_SUBSTRING_2,
+  ];
 
-  if (substrings.some(sub => message.content.includes(sub))) {
-    const targetDm = client.users.cache.get(
-      process.env.TARGET_USER_ID
-    );
+  const isReply = message.reference !== null;
+
+  if (message.content.toLowerCase().startsWith(PREFIX)) {
+    // Remove prefix and split into command + args
+    const args = message.content.slice(PREFIX.length).trim().split(/ +/);
+    const command = args.shift().toLowerCase();
+
+    // Commands
+    switch (command) {
+      case "morse":
+        if(isReply) {
+          const repliedMessage = await message.fetchReference();
+          const decoded = decode(repliedMessage.content);
+  
+          if (decoded) {
+            message.channel.send(`Message says: **${decoded}**`);
+          } else {
+            message.channel.send("Doesn't look like Morse to me...");
+          }
+        }
+        break;
+
+      case "help":
+        message.channel.send(`
+**Command List**
+----------------
+p.morse  - Reply to a message with this command to translate the Morse Code
+    `);
+        break;
+    }
+  }
+
+  if (substrings.some((sub) => message.content.includes(sub))) {
+    const targetDm = client.users.cache.get(process.env.TARGET_USER_ID);
 
     if (targetDm) {
       // Generate the link to the original message
