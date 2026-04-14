@@ -30,6 +30,7 @@ client.on("messageCreate", async (message) => {
   const substrings = [
     process.env.MESSAGE_SUBSTRING,
     process.env.MESSAGE_SUBSTRING_2,
+    process.env.MESSAGE_SUBSTRING_3,
   ];
 
   const isReply = message.reference !== null;
