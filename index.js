@@ -77,9 +77,16 @@ p.morse  - Reply to a message with this command to translate the Morse Code
     ];
 
     try {
-      await message.channel.send(sanitizedLinks.join("\n"));
+      await message.channel.send({
+        content: `Sent by <@${message.author.id}>\n${sanitizedLinks.join("\n")}`,
+        allowedMentions: { parse: [] },
+      });
+
+      if (message.deletable) {
+        await message.delete();
+      }
     } catch (err) {
-      console.error("Failed to send sanitized Instagram link:", err);
+      console.error("Failed to replace Instagram link message:", err);
     }
   }
 
