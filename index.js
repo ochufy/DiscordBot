@@ -20,7 +20,7 @@ const token = process.env.DISCORD_BOT_TOKEN;
 const PREFIX = "p.";
 
 const INSTAGRAM_REGEX =
-  /(?<![a-zA-Z0-9.-])(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/((?:[a-zA-Z0-9._]+\/)?(?:p|reel|reels)\/[a-zA-Z0-9_-]+)\/?(?:\?[^\s>]*)?(?:#[^\s>]*)?/gi;
+  /(?<![a-zA-Z0-9.-])(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/((?:[a-zA-Z0-9._]+\/)?(?:p|reel|reels|share)\/[a-zA-Z0-9_-]+)\/?(?:\?[^\s>]*)?(?:#[^\s>]*)?/gi;
 
 client.once("clientReady", () => {
   console.log("Bot is online!");
