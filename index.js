@@ -19,6 +19,9 @@ const token = process.env.DISCORD_BOT_TOKEN;
 
 const PREFIX = "p.";
 
+const INSTAGRAM_REGEX =
+  /(?<![a-zA-Z0-9.-])(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/((?:[a-zA-Z0-9._]+\/)?(?:p|reel|reels)\/[a-zA-Z0-9_-]+)\/?(?:\?[^\s>]*)?(?:#[^\s>]*)?/gi;
+
 client.once("clientReady", () => {
   console.log("Bot is online!");
 });
@@ -43,10 +46,10 @@ client.on("messageCreate", async (message) => {
     // Commands
     switch (command) {
       case "morse":
-        if(isReply) {
+        if (isReply) {
           const repliedMessage = await message.fetchReference();
           const decoded = decode(repliedMessage.content);
-  
+
           if (decoded) {
             message.channel.send(`Message says: **${decoded}**`);
           } else {
@@ -62,6 +65,21 @@ client.on("messageCreate", async (message) => {
 p.morse  - Reply to a message with this command to translate the Morse Code
     `);
         break;
+    }
+  }
+
+  const igMatches = [...message.content.matchAll(INSTAGRAM_REGEX)];
+  if (igMatches.length > 0) {
+    const sanitizedLinks = [
+      ...new Set(
+        igMatches.map((match) => `https://www.oginstagram.com/${match[1]}/`)
+      ),
+    ];
+
+    try {
+      await message.channel.send(sanitizedLinks.join("\n"));
+    } catch (err) {
+      console.error("Failed to send sanitized Instagram link:", err);
     }
   }
 
